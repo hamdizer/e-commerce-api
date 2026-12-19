@@ -7,6 +7,7 @@ import {
   lastSinglePenDispatch,
   unitPriceFor,
 } from "./lib/pricing";
+import { openApiDocument } from "./openapi";
 import type { Order, OrderLine } from "./types";
 
 type Env = { Variables: { userId: string } };
@@ -38,6 +39,30 @@ app.use("/orders", async (c, next) => {
 
 // Products
 app.get("/products", (c) => c.json({ data: db.products }));
+
+// API documentation
+app.get("/openapi.json", (c) => c.json(openApiDocument));
+app.get("/docs", (c) =>
+  c.html(`<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title> API - Swagger UI</title>
+    <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui.css">
+  </head>
+  <body>
+    <div id="swagger-ui"></div>
+    <script src="https://unpkg.com/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
+    <script>
+      window.onload = () => SwaggerUIBundle({
+        url: "/openapi.json",
+        dom_id: "#swagger-ui"
+      });
+    </script>
+  </body>
+</html>`),
+);
 
 // Place an order
 const createOrderSchema = z.object({
