@@ -45,7 +45,7 @@ const createOrderSchema = z.object({
     .array(
       z.object({
         productId: z.number(),
-        quantity: z.number(),
+        quantity: z.number().int().positive(),
       }),
     )
     .min(1),
@@ -116,11 +116,16 @@ app.post("/webhooks/payment", async (c) => {
   if (!order) return c.json({ error: "Not found" }, 404);
 
   if (parsed.data.status === "paid") {
+    if (order.status !== "pending") return c.json({ ok: true });
+
     order.status = "paid";
     order.paymentId = parsed.data.paymentId;
 
     const customer = db.users.find((u) => u.id === order.userId);
-    if (customer?.referredBy) {
+    const isFirstOrder = !db.orders.some(
+      (candidate) => candidate.userId === order.userId && candidate.id < order.id,
+    );
+    if (isFirstOrder && customer?.referredBy) {
       const referrer = db.users.find((u) => u.id === customer.referredBy);
       if (referrer) {
         referrer.credit = (Number(referrer.credit) + REFERRAL_REWARD).toFixed(2);
