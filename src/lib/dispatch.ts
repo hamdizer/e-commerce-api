@@ -19,7 +19,32 @@ export function nextDispatchDate(
   approvedAt: Date,
   closures: string[] = [],
 ): string {
-  void approvedAt;
-  void closures;
-  throw new Error("Not implemented");
+  const ukParts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/London",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    hourCycle: "h23",
+  })
+    .formatToParts(approvedAt)
+    .reduce<Record<string, string>>((parts, { type, value }) => {
+      parts[type] = value;
+      return parts;
+    }, {});
+  let dispatchDate = new Date(
+    Date.UTC(Number(ukParts.year), Number(ukParts.month) - 1, Number(ukParts.day)),
+  );
+  const hour = Number(ukParts.hour);
+  if (hour >= 12) {
+    dispatchDate.setUTCDate(dispatchDate.getUTCDate() + 1);
+  }
+  while (true) {
+    const dayOfWeek = dispatchDate.getUTCDay();
+    const dateString = dispatchDate.toISOString().slice(0, 10);
+    if (dayOfWeek !== 0 && dayOfWeek !== 6 && !closures.includes(dateString)) {
+      return dateString;
+    }
+    dispatchDate.setUTCDate(dispatchDate.getUTCDate() + 1);
+  }
 }
