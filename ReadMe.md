@@ -38,6 +38,16 @@ pnpm dev
 
 The API is available at `http://localhost:3002`. Swagger UI is available at `http://localhost:3002/docs`, with the OpenAPI document at `http://localhost:3002/openapi.json`.
 
+### Run with Docker Compose
+
+Build the image and start the API:
+
+```bash
+docker compose up --build
+```
+
+The API is available at `http://localhost:3002`. Stop the container with `Ctrl+C`, or run `docker compose down` in another terminal.
+
 ## Available commands
 
 ```bash
